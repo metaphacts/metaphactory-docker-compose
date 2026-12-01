@@ -6,6 +6,16 @@ Note: when updating to a newer release of metaphactory, also regard the informat
 
 If not mentioned otherwise, the docker-compose definitions are backwards compatible to the previous released version.
 
+
+### unreleased (Release 6.2.0)
+
+
+Other changes:
+
+- Update Nginx-proxy to 1.11.7 (Nginx version: 1.31.9)
+
+
+
 ### 2026-09-29 (Release 6.1.0)
 
 The Docker tags have been updated to the 6.1.0 release of metaphactory.
