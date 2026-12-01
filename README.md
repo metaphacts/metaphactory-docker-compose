@@ -2,12 +2,12 @@
 
 **Prerequisites:**
 
-* docker installed (version >= 20.10.0, check with `docker --version`)
-* (optional) docker-compose installed (version >= 1.21.2, check with `docker-compose --version`)
-  Please note that `docker-compose` is deprecated, and replaced by `docker compose`
-* a Docker host system with `x86_64` / `amd64` or `aarch64` / `arm64` architecture.
-  Please note that as of 4.5.0 metaphactory is shipped as a multi-architecture container image. When pulling the image the host will automatically select the right variant for the local architecture.
-* outgoing HTTP/HTTPS traffic, allowing to access external Docker registries (e.g. Docker Hub or other private/corporate Docker registries)
+* Docker Engine installed (`>= 24.0.0`, verify with `docker --version`)
+* Docker Compose plugin installed (`>= 2.20.0`, verify with `docker compose version`)
+  Please note that legacy standalone `docker-compose` v1 is end-of-life and no longer supported; ensure the `docker compose` CLI plugin is available.
+* A Docker host system with `x86_64` / `amd64` or `aarch64` / `arm64` architecture.
+  Please note that metaphactory is shipped as a multi-architecture container image. When pulling the image the host will automatically select the right variant for the local architecture.
+* Outgoing HTTP/HTTPS traffic, allowing access to external Docker registries (e.g., Docker Hub or other private/corporate Docker registries)
 
 ## metaphactory Deployment and Maintenance
 
@@ -33,7 +33,7 @@ Then, depending on which database backend you want to use, enter the newly creat
 4. Open the file `.env` e.g. `vi .env` and perform following changes:
     1. Change the value of the `COMPOSE_PROJECT_NAME` variable to a unique name (default is `my-deployment-1`). The name will be used to prefix container names as well as `vhost` entry in the nginx proxy (if used).
 5. If you want to connect to a SPARQL endpoint accessible only via the docker hostmachine, please see the instructions in the section [Accessing docker hostmachine from docker container](#accessing-docker-hostmachine-from-docker-container).
-6. Run `docker compose up -d`. It is **important to run the command in the 'my-deployment' folder (containing the .env file)**, since docker-compose will pick up the `.env` file for parameterization.
+6. Run `docker compose up -d`. It is **important to run the command in the 'my-deployment' folder (containing the .env file)**, since Docker Compose will pick up the `.env` file for parameterization.
 7. Open `http://localhost:10214` and login with user `admin` and password `admin`
 
 #### metaphactory with GraphDB
@@ -106,7 +106,7 @@ Please run `docker compose down` before running `docker compose up` after failed
 ## Accessing docker hostmachine from docker container
 
 * **Linux** If you want to connect to a SPARQL endpoint accessible only on the docker hostmachine, e.g. http://localhost:5828/myDB/query, please identify the IP of your docker0 network using the following command `ip -4 addr show scope global dev docker0 | grep inet | awk '{print $2}' | cut -d "/" -f 1`. In the file `my-deployment/docker-compose.overwrite.yml` uncomment the line `extra_hosts` and the line below and put the IP of your docker0 network behind 'hostmachine:', e.g. - hostmachine:172.17.0.1. Now, the SPARQL endpoint is accessible via http://hostmachine:<port>/<path>, for example http://hostmachine:5820/myDB/query. Use this URL in your repository setup.
-* **Mac/Windows** (for development purposes only) The host is accessible using the pre-configured hostname `host.docker.internal` from docker version 18.03 onwards.
+* **Mac/Windows** (for development purposes only) The host is accessible using the pre-configured hostname `host.docker.internal`.
 
 ## Connecting a Git Storage for Knowledge Graph Asset Management
 
