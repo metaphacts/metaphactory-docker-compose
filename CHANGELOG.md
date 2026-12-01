@@ -12,6 +12,9 @@ If not mentioned otherwise, the docker-compose definitions are backwards compati
 
 Other changes:
 
+- Update GraphDB to 11.5.3
+- Update RDFox to 7.7a
+- Update Stardog to 12.2.3
 - Update Nginx-proxy to 1.11.7 (Nginx version: 1.31.9)
 
 
