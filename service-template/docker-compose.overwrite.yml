@@ -6,6 +6,9 @@ services:
     #  - "10213:8443"
     #mem_limit: 2g
     #mem_reservation: 2g
+    #
+    #volumes:
+    # - ./metaphactory.license:/runtime-data/metaphactory.license
     #environment:
     # Uncomment the following line(s) to activate bundled apps
     # - MP_APP_AWS_SERVICES=/bundled/apps/aws-services

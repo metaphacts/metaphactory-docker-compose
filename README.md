@@ -99,6 +99,26 @@ metaphactory is generally compatible with GraphDB 10 and GraphDB 11. We recommen
 
 Knowledge Extractor can be added to any of the above deployments as an additional module. See [`metaphactory-knowledge-extractor/README.md`](metaphactory-knowledge-extractor/README.md) for full setup steps.
 
+#### Activate a metaphactory license
+
+metaphactory reads its license from the file `metaphactory.license` in the runtime directory of the container (`/runtime-data`).
+To activate it:
+
+1. Copy the license file you received into your deployment folder (next to `docker-compose.yml`) and name it `metaphactory.license`.
+2. In `docker-compose.overwrite.yml`, uncomment the volume mapping of the `metaphactory` service:
+    ```yaml
+    volumes:
+      - ./metaphactory.license:/runtime-data/metaphactory.license
+    ```
+3. Run `docker compose up -d` (or `docker compose down` followed by `docker compose up -d` if the deployment is already running; the license is only read at startup).
+
+To check the result, look at the license banner in the startup log (`docker compose logs metaphactory`) or open the _System Management_ page in the metaphactory administration. It shows the license status, the licensee and the expiry date.
+
+**Please note:**
+* Without a license file, metaphactory still starts but logs a warning that it runs without license enforcement. Licenses will be enforced in a future release.
+* If a license file is present but invalid (e.g., modified or not correctly signed) or expired, metaphactory does not start. Check the log for the reason.
+* Make sure the file exists on the host before starting the deployment. Otherwise, Docker creates a directory with this name and the mount fails (see [Troubleshooting](#troubleshooting)).
+
 ## Troubleshooting
 
 Please run `docker compose down` before running `docker compose up` after failed attempts (for example due to missing license file), especially if you experience errors like `unknown: Are you trying to mount a directory onto a file (or vice-versa)? Check if the specified host path exists and is the expected type`.

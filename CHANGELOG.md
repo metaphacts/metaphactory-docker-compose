@@ -9,6 +9,11 @@ If not mentioned otherwise, the docker-compose definitions are backwards compati
 
 ### unreleased (Release 6.2.0)
 
+Starting with 6.2, metaphactory includes a license mechanism.
+If you provide a license file, metaphactory verifies it on startup and does not start with an invalid or expired license.
+Without a license file, metaphactory still starts and logs a warning.
+A future release will require a valid license.
+See [Activate a metaphactory license](README.md#optional-setup-activate-a-metaphactory-license) for how to configure your license file.
 
 Other changes:
 
