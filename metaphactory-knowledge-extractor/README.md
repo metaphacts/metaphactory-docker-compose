@@ -51,7 +51,25 @@ cp /path/to/your-knowledge-extractor.license ./knowledge-extractor.license
 
 The module bind-mounts this file (resolved relative to the instance folder) into the Knowledge Extractor container as `/opt/ocm/ocmsvc/data/licenses/ocm.lic`.
 
-### 4. Start
+### 4. Adjust the Content Security Policy and X-Frame-Options (required)
+
+Knowledge Extractor's digital-document page renders uploaded PDFs inline by
+embedding them in an `<object>` element. The default policy sent by the nginx
+proxy (`object-src 'none'` and `X-Frame-Options: DENY`) does not permit this, so
+it must be widened in the deployment. Add the following to the `metaphactory`
+service in your instance's `docker-compose.overwrite.yml`:
+
+```yaml
+services:
+  metaphactory:
+    environment:
+      - "CONTENT_SECURITY_POLICY=default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'self'; img-src 'self' https: data: blob:; font-src 'self' data:;"
+      - "X_FRAME_OPTIONS=SAMEORIGIN"
+```
+
+Without this override, PDF documents will not display on the Knowledge Extractor document page.
+
+### 5. Start
 
 ```sh
 # in the instance folder
