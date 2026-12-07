@@ -62,11 +62,12 @@ docker compose up -d
 
 - **Networking.** Both metaphactory and Knowledge Extractor attach to `knowledge_extractor_network`. metaphactory addresses Knowledge Extractor as `http://knowledge-extractor:<port>` — the bundled app at `/bundled/apps/knowledge-extractor` (activated via `MP_APP_KNOWLEDGE_EXTRACTOR`) uses these service-name DNS entries directly.
 - **External access.** None. Knowledge Extractor exposes no host ports.
-- **Shared volumes.** Four named volumes are declared by this module:
+- **Shared volumes.** Five named volumes are declared by this module:
   - `document_storage` — mounted at `/opt/ocm/ocmsvc/data/documents` in Knowledge Extractor and `/storage/documents` in metaphactory. The `knowledge-extractor-init` helper creates a `file/` subdirectory plus an `assets -> file` symlink before either service starts.
   - `vocabulary_storage` — the vocabulary hand-off: metaphactory writes the SKOS TTL a vocabulary is converted from to `/storage/vocabularies`; Knowledge Extractor reads it read-only at `/opt/ocm/ocmsvc/data/vocabularies` when running `convertWithVocabulary`.
   - `cartridge_storage` — Knowledge Extractor's own persistent store for converted cartridges, mounted at `/opt/ocm/ocmsvc/data/cartridges`. metaphactory does not mount or write to this volume.
   - `temp_document_storage` — metaphactory-only scratch volume at `/storage/temp-documents`.
+  - `knowledge_extractor_logs` — persists Knowledge Extractor's logs, mounted at `/opt/ocm/ocmsvc/data/logs`. metaphactory does not mount this volume.
 
 ## Configurable env vars
 
@@ -80,7 +81,7 @@ The module provides a sensible default for the following — set it in the insta
 
 ```sh
 docker compose down
-docker volume rm <project>_document_storage <project>_vocabulary_storage <project>_cartridge_storage <project>_temp_document_storage
+docker volume rm <project>_document_storage <project>_vocabulary_storage <project>_cartridge_storage <project>_temp_document_storage <project>_knowledge_extractor_logs
 docker compose up -d
 ```
 

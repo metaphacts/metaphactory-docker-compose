@@ -42,6 +42,7 @@ services:
       - document_storage:/storage/documents
       - vocabulary_storage:/storage/vocabularies
       - cartridge_storage:/storage/cartridges
+      - knowledge_extractor_logs:/storage/logs
     restart: "no"
 
   knowledge-extractor:
@@ -78,6 +79,9 @@ services:
       #   before relying on this.
       - cartridge_storage:/opt/ocm/ocmsvc/data/cartridges
       - vocabulary_storage:/opt/ocm/ocmsvc/data/vocabularies:ro
+      # Persistent service logs. Mounted in knowledge-extractor-init as well
+      # so the volume root is chowned to the image's runtime UID.
+      - knowledge_extractor_logs:/opt/ocm/ocmsvc/data/logs
       # License: place a valid file at ./knowledge-extractor.license in the
       # instance root (the service-template copy that holds your .env).
       # Bind-mounted into the container as
@@ -123,6 +127,7 @@ volumes:
   document_storage:
   vocabulary_storage:
   temp_document_storage:
+  knowledge_extractor_logs:
 
 networks:
   knowledge_extractor_network:
