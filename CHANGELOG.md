@@ -7,7 +7,9 @@ Note: when updating to a newer release of metaphactory, also regard the informat
 If not mentioned otherwise, the docker-compose definitions are backwards compatible to the previous released version.
 
 
-### unreleased (Release 6.2.0)
+### 2026-12-07 (Release 6.2.0)
+
+The Docker tags have been updated to the 6.2.0 release of metaphactory.
 
 Starting with 6.2, metaphactory includes a license mechanism.
 If you provide a license file, metaphactory verifies it on startup and does not start with an invalid or expired license.

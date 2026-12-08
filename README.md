@@ -13,7 +13,7 @@
 
 **Prerequisites:**
 
-Please request your personal token to access our private docker hub registry via https://metaphacts.com/get-started (select "Docker - any graph database").
+Please request your personal token to access our private docker hub registry via https://metaphactory.com/get-started (select "Docker - any graph database").
 
 ### Initial Deployment
 
