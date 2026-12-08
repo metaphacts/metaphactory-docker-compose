@@ -46,7 +46,7 @@ services:
     restart: "no"
 
   knowledge-extractor:
-    image: "${KNOWLEDGE_EXTRACTOR_IMAGE:-metaphacts/knowledge-extractor:6.1.0-2026-09-28}"
+    image: "${KNOWLEDGE_EXTRACTOR_IMAGE:-metaphacts/knowledge-extractor:6.2.0-2026-11-17-1.10.2}"
     container_name: "${COMPOSE_PROJECT_NAME}-knowledge-extractor"
     restart: unless-stopped
     depends_on:
