@@ -63,6 +63,8 @@ services:
       # sentinel) against this root. Defaults to /data/ in the image, which
       # does not exist on the shared volume.
       ENV_DOC_BASE_DIR: "/opt/ocm/ocmsvc/data/documents/"
+      # Callback URL of metaphactory for LLM relation extraction.
+      ENV_OC_LLMRELATION_KE_BASEURL: "http://metaphactory:8080"
     volumes:
       # Shared document storage. knowledge-extractor-init has pre-created
       # file/ and the assets -> file symlink at this mount point; both show

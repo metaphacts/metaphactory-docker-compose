@@ -95,6 +95,10 @@ The module provides a sensible default for the following — set it in the insta
 |---|---|---|
 | `KNOWLEDGE_EXTRACTOR_IMAGE` | `metaphacts/knowledge-extractor:6.1.0-2026-09-28` | Docker image used for the `knowledge-extractor` service; override to run a different Knowledge Extractor image |
 
+## LLM relation extraction
+
+The module is prepared for Knowledge Extraction Jobs (LLM relation extraction). For the remaining configuration in your instance, such as the language model, see the [Knowledge Extraction help page](https://help.metaphacts.com/resource/Help:KnowledgeExtraction).
+
 ## Redeploying from scratch
 
 ```sh
