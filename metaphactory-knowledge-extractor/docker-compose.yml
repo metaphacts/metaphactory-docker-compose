@@ -10,6 +10,11 @@
 # chowned to the Knowledge Extractor image's runtime UID) before Knowledge
 # Extractor starts.
 
+# Knowledge Extractor image, shared by knowledge-extractor and
+# knowledge-extractor-cartridges-migrate: the migration must see exactly the
+# cartridges of the image Knowledge Extractor runs.
+x-knowledge-extractor-image: &knowledge-extractor-image "${KNOWLEDGE_EXTRACTOR_IMAGE:-metaphacts/knowledge-extractor:6.2.0-2026-11-17-1.10.2}"
+
 services:
   knowledge-extractor-init:
     # Prepares the shared volume layout once per `up` (idempotent):
@@ -45,12 +50,61 @@ services:
       - knowledge_extractor_logs:/storage/logs
     restart: "no"
 
+  knowledge-extractor-cartridges-migrate:
+    # Keeps cartridge_install_storage in step with KNOWLEDGE_EXTRACTOR_IMAGE,
+    # once per `up` (see scripts/cartridges-migrate.sh): seeds an empty
+    # volume, does nothing while the volume holds the image's setup version,
+    # and otherwise reseeds it from the image, keeps the higher concept ID
+    # counter, and queues the dictionary cartridges installed at runtime for
+    # knowledge-extractor-cartridges-reinstall. Without this, a volume seeded
+    # from another image would silently hide the new image's cartridges.
+    #
+    # Runs the Knowledge Extractor image so the image's own
+    # progs/cartridges is visible next to the volume, mounted at /target.
+    # A new volume is usually seeded by Docker already, when compose creates
+    # the knowledge-extractor container; the script seeds it if not. Root is
+    # needed to write the volume root; the script hands what it writes to
+    # the image's runtime UID. `docker compose up -d` returns before
+    # knowledge-extractor-cartridges-reinstall has finished: check its log.
+    image: *knowledge-extractor-image
+    container_name: "${COMPOSE_PROJECT_NAME}-knowledge-extractor-cartridges-migrate"
+    user: "0:0"
+    entrypoint: ["sh", "/scripts/cartridges-migrate.sh"]
+    volumes:
+      - cartridge_install_storage:/target
+      - cartridge_storage:/store:ro
+      - ../metaphactory-knowledge-extractor/scripts:/scripts:ro
+    restart: "no"
+
+  knowledge-extractor-cartridges-reinstall:
+    # Installs the cartridges queued by knowledge-extractor-cartridges-migrate
+    # again, once Knowledge Extractor is healthy (see
+    # scripts/cartridges-reinstall.sh). metaphactory keeps its own record of
+    # installed cartridges and does not reinstall them, so without this its
+    # annotation jobs fail after a migration. Reuses ${METAPHACTORY_IMAGE} for
+    # curl, like knowledge-extractor-init.
+    image: "${METAPHACTORY_IMAGE}"
+    container_name: "${COMPOSE_PROJECT_NAME}-knowledge-extractor-cartridges-reinstall"
+    user: "0:0"
+    entrypoint: ["sh", "/scripts/cartridges-reinstall.sh"]
+    depends_on:
+      knowledge-extractor:
+        condition: service_healthy
+    volumes:
+      - cartridge_install_storage:/target
+      - ../metaphactory-knowledge-extractor/scripts:/scripts:ro
+    networks:
+      - knowledge_extractor_network
+    restart: "no"
+
   knowledge-extractor:
-    image: "${KNOWLEDGE_EXTRACTOR_IMAGE:-metaphacts/knowledge-extractor:6.2.0-2026-11-17-1.10.2}"
+    image: *knowledge-extractor-image
     container_name: "${COMPOSE_PROJECT_NAME}-knowledge-extractor"
     restart: unless-stopped
     depends_on:
       knowledge-extractor-init:
+        condition: service_completed_successfully
+      knowledge-extractor-cartridges-migrate:
         condition: service_completed_successfully
     environment:
       # Upstream env var names — the `OC` / `OCM` / `OCP` tokens are baked
@@ -84,6 +138,14 @@ services:
       # Persistent service logs. Mounted in knowledge-extractor-init as well
       # so the volume root is chowned to the image's runtime UID.
       - knowledge_extractor_logs:/opt/ocm/ocmsvc/data/logs
+      # Installed cartridges: _generated/ (compiled dictionaries, CPE
+      # configs, version history, lastOcidRange.txt) and every cartridge
+      # installed at runtime, e.g. knowledge/ from a relation job. The volume
+      # masks the image's own progs/cartridges, so
+      # knowledge-extractor-cartridges-migrate seeds it and migrates it to a
+      # new image's cartridges before this container starts. Not mounted in
+      # knowledge-extractor-init.
+      - cartridge_install_storage:/opt/ocm/ocmsvc/progs/cartridges
       # License: place a valid file at ./knowledge-extractor.license in the
       # instance root (the service-template copy that holds your .env).
       # Bind-mounted into the container as
@@ -126,6 +188,7 @@ services:
 
 volumes:
   cartridge_storage:
+  cartridge_install_storage:
   document_storage:
   vocabulary_storage:
   temp_document_storage:
